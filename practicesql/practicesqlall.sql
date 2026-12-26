@@ -366,3 +366,444 @@ USE practicesql;
 -- HAVING total_students >= 2 AND avg_cgpa >= 7.5 AND CGPA_Gap <= 3
 -- ORDER BY CGPA_Gap ASC, avg_cgpa DESC, total_students DESC
 -- LIMIT 3;
+
+-- DISTINCT Use case
+-- SELECT DISTINCT gender 
+-- FROM students 
+
+-- SELECT Name, city
+-- FROM students
+-- WHERE name NOT LIKE "_a%"
+
+-- 1. Using your students table, write a query to:
+-- - Display all unique cities where students live.
+-- - Exclude Mumbai and Delhi.
+-- - Arrange the cities alphabetically from A to Z.
+
+-- SELECT DISTINCT city 
+-- FROM students
+-- WHERE city NOT IN ('Mumbai', 'Delhi')
+-- ORDER BY city ASC;
+
+-- 2. Using your students table, write a query to:
+-- - Display all unique combinations of City and Gender.
+-- - Consider only students whose CGPA is at least 7.5.
+-- - Exclude students from Ahmedabad.
+-- - Sort cities alphabetically.
+-- - Within each city, display girls before boys.
+
+-- SELECT DISTINCT city, gender
+-- FROM students
+-- WHERE CGPA >= 7.5 AND city NOT IN ('Ahmedabad')
+-- ORDER BY city ASC, gender DESC
+
+-- Question 3/10 — Easy 🟢
+-- Using your students table:
+-- - Display Name, City and CGPA.
+-- - Include only students whose names start with A or S.
+-- - Include only students whose CGPA is at least 7.
+-- - Exclude students from Delhi.
+-- - Sort by CGPA from highest to lowest.
+
+-- SELECT name, city, CGPA 
+-- FROM students
+-- WHERE CGPA >= 7
+-- 	AND (name LIKE 'A%' OR name LIKE 'S%')
+-- 	AND city NOT IN ('Delhi')
+-- ORDER BY CGPA DESC;
+
+-- Question 4/10 — Moderate 🟡
+-- Using your students table, write a query to:
+-- - Display Name, Gender, City and CGPA.
+-- - Include only students whose second character of their name is 'a'.
+-- - Exclude students whose names end with 'n'.
+-- - Consider only students with a CGPA between 6.5 and 9.5, inclusive.
+-- - Exclude Mumbai and Delhi.
+-- - Sort by CGPA from highest to lowest, followed by name alphabetically.
+-- This question will test your understanding of both wildcards (% and _) and NOT LIKE.
+
+-- SELECT name, gender, city, CGPA
+-- FROM students
+-- WHERE CGPA BETWEEN 6.5 AND 9.5
+-- 	AND city NOT IN  ('Mumbai', 'Delhi')
+--     AND name LIKE ('_a%')
+-- 	AND name NOT LIKE ('%[n')
+-- ORDER BY CGPA DESC, name ASC;
+
+-- Question 5/10 — Moderate 🟡
+-- Using your students table, write a single query to:
+-- - Display all unique combinations of City and Gender.
+-- - Consider only students whose names contain 'ar' or 'an' anywhere in their full name.
+-- - Exclude students whose names start with 'M'.
+-- - Include only students with a CGPA of at least 7.
+-- - Sort cities alphabetically.
+-- - Within each city, display boys before girls.
+-- This question combines DISTINCT, wildcard matching and logical operators.
+
+-- SELECT DISTINCT name, city, gender
+-- FROM students
+-- WHERE (name LIKE ("%ar%") OR name LIKE ('%an%'))
+-- 	AND name NOT LIKE ('M%')
+--     AND CGPA >= 7
+-- ORDER BY city ASC, gender ASC;
+
+
+-- Question 6/10 — Moderate 🟡
+-- Let's combine today's concepts with yesterday's aggregation practice.
+
+-- Using your students table:
+-- - Consider only students whose names contain the letter 'a' anywhere.
+-- - Exclude students whose names start with 'A'.
+-- - Consider only students with a CGPA of at least 6.5.
+-- - Calculate the total number of qualifying students in each city.
+-- - Calculate their average and highest CGPA.
+-- - Include only cities having at least 2 qualifying students.
+-- - Sort by average CGPA from highest to lowest.
+
+-- SELECT city, 
+-- 	COUNT(*) AS total_students, 
+--     MAX(CGPA) AS highest_cgpa,
+--     AVG(CGPA) AS avg_cgpa
+-- FROM students 
+-- WHERE name LIKE ('%a%')
+-- 	AND name NOT LIKE ('A%')
+--     AND CGPA >= 6.5
+-- GROUP BY city
+-- HAVING total_students >= 2
+-- ORDER BY avg_cgpa DESC;-- 
+
+-- Question 7/10 — Moderate 🟡
+-- Using your students table, write a single query to:
+-- - Consider only students whose names contain 'a' or 'i' anywhere.
+-- - Exclude students whose names end with 'a' or 'n'.
+-- - Consider only students whose CGPA is between 6 and 10, inclusive.
+-- - Calculate the total number of qualifying students in each city.
+-- - Calculate their average, highest and lowest CGPA.
+-- - Include only cities having at least 2 qualifying students and an average CGPA greater than 7.
+-- - Sort by average CGPA from highest to lowest.
+-- - If two cities have the same average CGPA, prioritise the city with more qualifying students.
+
+-- SELECT city,
+-- 	COUNT(*) AS total_students, 
+--      MAX(CGPA) AS highest_cgpa,
+--      AVG(CGPA) AS avg_cgpa,
+--      MIN(CGPA) AS lowest_cgpa 
+-- FROM students
+-- WHERE (name LIKE ('%a%') OR name LIKE ('%i%'))
+-- 	AND (name NOT LIKE ('%a') AND name NOT LIKE ('%n'))
+--     AND CGPA BETWEEN 6 AND 10
+-- GROUP BY city 
+-- HAVING  total_students >= 2 AND avg_cgpa > 7
+-- ORDER BY avg_cgpa DESC, total_students DESC;
+
+-- Question 8/10 — Challenging 🔴
+-- Using your students table, write a single query to:
+-- - Include only students whose names have 'a' as their second character OR 'i' as their third character.
+-- - Exclude students whose names start with 'M' or 'R'.
+-- - Exclude students from Mumbai.
+-- - Consider only students whose CGPA is at least 6.
+-- - Calculate the total number of qualifying students in each city.
+-- - Calculate their average, highest and lowest CGPA.
+-- - Calculate the difference between the highest and lowest CGPA as CGPA_Gap.
+-- - Include only cities having at least 2 qualifying students.
+-- - Sort by the smallest CGPA gap first.
+-- - If two cities have the same gap, prioritise the higher average CGPA.
+
+-- SELECT city, 
+-- 	COUNT(*) AS total_students, 
+-- 	MAX(CGPA) AS highest_cgpa,
+-- 	AVG(CGPA) AS avg_cgpa,
+-- 	MIN(CGPA) AS lowest_cgpa,
+--     MAX(CGPA) - MIN(CGPA) AS CGPA_Gap
+-- FROM students 
+-- WHERE (name LIKE ('_a%') OR name LIKE ('__i%'))
+-- 	AND (name NOT LIKE ('M%') AND name NOT LIKE ('R%'))
+--     AND city NOT IN ('Mumbai')
+--     AND CGPA >= 6
+-- GROUP BY city
+-- HAVING total_students >= 2
+-- ORDER BY CGPA_Gap ASC, avg_cgpa DESC;
+
+-- Question 9/10 — Challenging 🔴
+-- Using your students table, write a single query to:
+-- - Consider only students whose names contain 'a' or 'e' anywhere.
+-- - Exclude students whose names start with 'M' or 'R'.
+-- - Exclude students from Mumbai and Surat.
+-- - Consider only students whose CGPA is between 6.5 and 10, inclusive.
+-- - Analyse boys and girls separately within each city.
+-- - Calculate the total number of qualifying students in each group.
+-- - Calculate their average, highest and lowest CGPA.
+-- - Calculate the CGPA gap.
+-- - Include only groups satisfying all three conditions.
+--   - At least 2 qualifying students.
+--   - Average CGPA of at least 7.
+--   - CGPA gap of at most 3.
+-- - Sort by average CGPA from highest to lowest.
+-- - If averages are equal, prioritise the smaller CGPA gap.
+-- - If both are equal, prioritise the group with more students.
+-- - Display only the top 3 groups.
+
+-- SELECT city, gender,
+--  	COUNT(*) AS total_students, 
+--  	MAX(CGPA) AS highest_cgpa,
+--  	AVG(CGPA) AS avg_cgpa,
+--  	MIN(CGPA) AS lowest_cgpa,
+-- 	MAX(CGPA) - MIN(CGPA) AS CGPA_Gap
+-- FROM students 
+-- WHERE CGPA BETWEEN 6.5 AND 10
+-- 	AND (name LIKE ('%a%') OR name LIKE ('%e%'))
+--     AND (name NOT LIKE ('M%') AND name NOT LIKE ('R%'))
+--     AND city NOT IN ('Mumbai', 'Surat')
+-- GROUP BY city, gender
+-- HAVING total_students >= 2 
+-- 	AND avg_cgpa >= 7
+--     AND CGPA_Gap <= 3
+-- ORDER BY avg_cgpa DESC, CGPA_Gap ASC, total_students DESC
+-- LIMIT 3;
+
+-- Question 10/10 — Final Boss 🔴
+-- A university wants to identify its most academically consistent student groups based on specific eligibility criteria.
+
+-- Write a single SQL query to satisfy the following requirements.
+-- Student eligibility
+-- - Names must contain 'a' or 'i' anywhere.
+-- - Names must not start with 'M' or 'R'.
+-- - Names must not end with 'n'.
+-- - Exclude students from Surat.
+-- - CGPA must be between 6 and 10, inclusive.
+-- Analysis requirements
+-- - Analyse boys and girls separately within each city.
+-- - Calculate the total number of qualifying students.
+-- - Calculate their average, highest and lowest CGPA.
+-- - Calculate the CGPA gap.
+-- Group eligibility
+-- Include only groups satisfying all three conditions:
+-- - At least 2 qualifying students.
+-- - Average CGPA of at least 7.5.
+-- - CGPA gap of at most 2.5.
+-- Ranking requirements
+-- - Prioritise the smallest CGPA gap.
+-- - If gaps are equal, prioritise the higher average CGPA.
+-- - If both are equal, prioritise the larger student count.
+-- - Display only the top 3 groups.
+
+-- SELECT city, gender, 
+--   	COUNT(*) AS total_students, 
+--   	MAX(CGPA) AS highest_cgpa,
+--   	AVG(CGPA) AS avg_cgpa,
+--   	MIN(CGPA) AS lowest_cgpa,
+--  	MAX(CGPA) - MIN(CGPA) AS CGPA_Gap
+-- FROM students
+-- WHERE (name LIKE ('%a%') OR name LIKE ('%i%'))
+-- 	AND (name NOT LIKE ('M%') AND name NOT LIKE ('R%'))
+-- 	AND name NOT LIKE ('%n')
+--     AND city NOT IN ('Surat')
+--     AND CGPA BETWEEN 6 AND 10
+-- GROUP BY city, gender 
+-- HAVING total_students >= 2 
+-- 	AND avg_cgpa >= 7.5
+--     AND CGPA_Gap <= 2.5
+-- ORDER BY CGPA_Gap ASC, avg_cgpa DESC, total_students DESC
+-- LIMIT 3;
+
+-- Question 1/5 — Scholarship Eligibility 🟢
+-- A university wants to classify students according to their scholarship eligibility.
+
+-- Using your students table, write a query to:
+-- - Display Name, City and CGPA.
+-- - Create a calculated column named Scholarship.
+-- - Assign scholarships according to the following criteria.
+-- CGPA	Scholarship
+-- 9 and above	Full Scholarship
+-- 8 to below 9	50% Scholarship
+-- 7 to below 8	25% Scholarship
+-- Below 7	Not Eligible
+-- - Exclude students from Delhi.
+-- - Sort students by CGPA from highest to lowest.
+
+-- SELECT name, city, CGPA,
+-- 	CASE 
+-- 		WHEN CGPA >= 9 THEN 'Full Scholarship'
+--         WHEN CGPA BETWEEN 8 AND 9 THEN '50% Scholarship'
+--         WHEN CGPA BETWEEN 7 AND 8 THEN '25% Scholarship'
+--         WHEN CGPA < 7 THEN 'Not Eligible'
+-- 	END AS Scholarship
+-- FROM students 
+-- WHERE city NOT IN ('Delhi')
+-- ORDER BY CGPA DESC;
+
+-- Question 2/5 — Conditional Aggregation 🟡
+-- University management wants a city-wise academic performance report.
+
+-- Using your students table:
+-- - Display each city.
+-- - Calculate the total number of students in each city.
+-- - Count students with CGPA ≥ 8 as High_Performers.
+-- - Count students with CGPA < 8 as Other_Students.
+-- - Calculate the average CGPA of each city.
+-- - Include only cities having at least 3 students.
+-- - Sort by the number of high performers, highest first.
+
+-- SELECT city,
+-- 	COUNT(*) AS total_students,
+-- 	SUM(
+-- 		CASE 
+-- 			WHEN CGPA >= 8 THEN 1
+--             ELSE 0
+-- 		END
+--         ) AS High_Performers,
+-- 	SUM(
+-- 		CASE 
+-- 			WHEN CGPA < 8 THEN 1
+--             ELSE 0
+-- 		END
+--         ) AS Other_performers,
+--         AVG(CGPA) AS avg_cgpa
+-- FROM students
+-- GROUP BY city
+-- HAVING total_students >= 3
+-- ORDER BY high_performers DESC;
+
+-- Creating a  second refrence table containing the info about the courses for JOINs practices.
+
+-- 	CREATE TABLE courses (
+--     Course_ID INT AUTO_INCREMENT PRIMARY KEY,
+--     Student_ID INT NOT NULL,
+--     Course_Name VARCHAR(100),
+--     Course_Fees INT,
+--     Enrollment_Date DATE,
+--     FOREIGN KEY (Student_ID) REFERENCES students(Sr_No)
+-- );
+-- INSERT INTO courses
+--     (Student_ID, Course_Name, Course_Fees, Enrollment_Date)
+-- SELECT Sr_No,
+--     CASE MOD(Sr_No, 5)
+--         WHEN 1 THEN 'Data Science'
+--         WHEN 2 THEN 'AI & ML'
+--         WHEN 3 THEN 'Cyber Security'
+--         WHEN 4 THEN 'Data Analytics'
+--         ELSE 'Web Development'
+--     END,
+--     CASE MOD(Sr_No, 5)
+--         WHEN 1 THEN 60000
+--         WHEN 2 THEN 75000
+--         WHEN 3 THEN 55000
+--         WHEN 4 THEN 45000
+--         ELSE 40000
+--     END,
+--     DATE_ADD('2025-01-01', INTERVAL (Sr_No * 10) DAY)
+-- FROM students
+-- ORDER BY Sr_No
+-- LIMIT 25;
+-- SELECT * FROM students;
+-- SELECT * FROM courses-- ;
+
+-- First JOIN Question — Set 3, Question 3/5 🟡
+-- A university wants to identify academically strong students enrolled in expensive courses.
+
+-- Using your students and courses tables, write a single SQL query to:
+-- - Display Name, City, CGPA, Course_Name and Course_Fees.
+-- - Include only students enrolled in a course.
+-- - Consider students whose CGPA is at least 7.
+-- - Include only courses costing at least ₹50,000.
+-- - Exclude students from Delhi.
+-- - Sort by course fees from highest to lowest.
+-- - If fees are equal, prioritise the higher CGPA.
+
+-- SELECT students.name, students.city, students.CGPA,
+-- 	courses.Course_Name, courses.Course_Fees
+-- FROM students 
+-- INNER JOIN courses ON students.Sr_No = Student_ID
+-- WHERE CGPA >= 7
+-- 	AND course_Fees >= 50000
+--     AND city NOT IN ('Delhi')
+-- ORDER BY course_Fees DESC, CGPA DESC;
+
+-- \Question 4/5 — Subqueries + JOINs 🟡
+-- University management wants to identify students enrolled in courses that cost more than the average enrollment fee.
+
+-- Write a single query to:
+-- - Display student name, city, CGPA, course name and course fees.
+-- - Include only enrolled students.
+-- - Include only enrollments whose fees are greater than the average fee across all records in the courses table.
+-- - Consider only students whose CGPA is at least 7.
+-- - Exclude students from Mumbai.
+-- - Sort by course fees from highest to lowest, followed by CGPA from highest to lowest.
+
+-- SELECT students.name, students.city, students.CGPA,
+-- 	courses.Course_Name, courses.Course_Fees
+-- FROM students 
+-- INNER JOIN courses ON students.Sr_No = Student_ID
+-- WHERE course_Fees > (
+-- 	SELECT AVG(Course_Fees) AS avg_coursefees
+--     FROM courses)
+--     AND CGPA >= 7 
+--     AND city NOT  IN ('Mumbai')
+-- ORDER BY course_fees DESC, CGPA DESC;
+
+-- Question 5/5 — Final Challenge 🔴
+-- Topics: CTE + Window Function (DENSE_RANK)
+
+-- University management wants to identify the top two academic ranks in each city.
+
+-- Using your students table, write a single SQL query to:
+-- - Display Name, City and CGPA.
+-- - Exclude students from Delhi.
+-- - Consider only students whose CGPA is at least 7.
+-- - Rank students separately within each city, highest CGPA first.
+-- - Assign equal ranks to students with identical CGPAs without skipping subsequent ranks.
+-- - Display only students belonging to the top two ranks in each city.
+-- - Sort cities alphabetically and ranks in ascending order.
+-- - Use a CTE and a window function.
+
+-- WITH ranked_students AS (
+-- SELECT name, city, CGPA, 
+-- 	DENSE_RANK() OVER (
+-- 		PARTITION BY city
+-- 		ORDER BY CGPA DESC
+--         ) AS Student_rank
+-- FROM students 
+-- WHERE city NOT IN ('Delhi')
+-- 	AND CGPA >= 7
+--     )
+--    
+-- SELECT * 
+-- FROM ranked_students 
+-- WHERE Student_rank <= 2
+-- ORDER BY city ASC, Student_rank ASC;
+
+-- SELECT Name, City, CGPA,
+--     DENSE_RANK() OVER (
+--         PARTITION BY City
+--         ORDER BY CGPA DESC
+--     ) AS Student_rank
+-- FROM students
+-- WHERE City NOT IN ('Delhi')
+--     AND CGPA >= 7
+-- ORDER BY City ASC, Student_rank ASC;
+
+-- Using your students table, write a single query to:
+-- - Display Name, City, Gender and CGPA.
+-- - Exclude students from Mumbai and Delhi.
+-- - Consider only students whose CGPA is at least 7.
+-- - Rank boys and girls separately based on their CGPA, highest first.
+-- - Assign equal ranks to identical CGPAs without skipping subsequent ranks.
+-- - Display only students belonging to the top three ranks of each gender.
+-- - Sort by gender alphabetically, followed by rank in ascending order.
+-- - Use a CTE and a window function.
+
+-- WITH  ranked_students AS (
+-- SELECT name, city, gender, CGPA,
+-- 	DENSE_RANK () OVER (
+-- 		PARTITION BY gender
+--         ORDER BY CGPA DESC
+--         ) AS Student_rank
+-- FROM students 
+-- WHERE city NOT IN ('Mumbai', 'Delhi')
+-- 	AND CGPA  >= 7
+--     )
+--     
+-- SELECT * 
+-- FROM ranked_students
+-- WHERE Student_rank <= 3
+-- ORDER BY gender ASC, Student_rank ASC;
